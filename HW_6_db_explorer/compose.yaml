@@ -1,0 +1,29 @@
+services:
+  mysql:
+    image: mysql:8.0
+    environment:
+      MYSQL_DATABASE: golang
+      # Учебный пароль из main.go. Порт MySQL на хост не пробрасывается.
+      MYSQL_ROOT_PASSWORD: "1234"
+    tmpfs:
+      - /var/lib/mysql
+    volumes:
+      - ./sample_db.sql:/docker-entrypoint-initdb.d/sample_db.sql:ro
+    ports:
+      - "127.0.0.1:8082:8082"
+    healthcheck:
+      test: ["CMD-SHELL", "mysql -h 127.0.0.1 -uroot -p$$MYSQL_ROOT_PASSWORD golang -e 'SELECT 1'"]
+      interval: 3s
+      timeout: 3s
+      retries: 40
+  app:
+    image: golang:1.26
+    working_dir: /src
+    volumes:
+      - .:/src:ro
+    # В main.go и тестах используется localhost:3306.
+    network_mode: service:mysql
+    depends_on:
+      mysql:
+        condition: service_healthy
+    command: ["go", "run", "."]

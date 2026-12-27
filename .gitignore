@@ -2,3 +2,16 @@ Cache/
 *.exe
 *.test
 *.out
+*.prof
+coverage.html
+cover.html
+*.log
+*.tmp
+*.dump
+.env
+.env.*
+!.env.example
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
